@@ -21,6 +21,8 @@ the full-size original is kept alongside it for reference.
 | ARMSX2 VR (icon) | `icon.png` from the Steam library art | `armsx2_vr_logo_thumb.png` (256 px, transparent) |
 | Privateer 2 VR | `privateer2_vr_hero.jpg` (installer banner) | `privateer2_vr_thumb.jpg` (1280x720) |
 | Privateer 2 VR (icon) | `privateer2_vr_icon.png` (installer icon) | `privateer2_vr_logo_thumb.png` (256 px, transparent) |
+| Syndicate Wars VR | `syndicate_vr_hero.jpg` (launcher banner) | `syndicate_vr_thumb.jpg` (1280x720) |
+| Syndicate Wars VR (icon) | `syndicate_vr_icon.png` (launcher icon) | `syndicate_vr_logo_thumb.png` (256 px, transparent) |
 
 The Lemmix VR title icon is the app logo with its white background removed (flood-filled from the
 edges) and cropped to the icon, so it sits cleanly on the dark tile. The LateralAI logo is already a
@@ -138,5 +140,33 @@ hero.crop((0, 0, round(h * 16 / 9), h)).resize((1280, 720), Image.LANCZOS).save(
 
 The title icon is the installer's `installer/icon.png` (512 px, rounded transparent corners, VR
 badge), kept as `privateer2_vr_icon.png` and resized to 256 px.
+
+The Syndicate Wars VR image comes from the launcher artwork in its repository (`vr/core` branch):
+`launcher/assets/hero.jpg` (a 1520x520 banner with the logo on the left and the chrome face from the
+game's cover art on the right) is kept here as `syndicate_vr_hero.jpg`. The left 16:9 part would cut
+the face off, so the whole banner is padded to 16:9 instead: its top and bottom 90 px fade into the
+banner's background colour, which fills the rest:
+
+```sh
+python3 -c "
+from PIL import Image
+hero = Image.open('syndicate_vr_hero.jpg').convert('RGB')
+w, h = hero.size
+bg = hero.getpixel((5, h // 2))
+th = round(w * 9 / 16)
+fade = 90
+mask = Image.new('L', (w, h), 255)
+for y in range(h):
+    d = min(y, h - 1 - y)
+    if d < fade:
+        mask.paste(round(255 * (d / fade) ** 1.5), (0, y, w, y + 1))
+out = Image.new('RGB', (w, th), bg)
+out.paste(hero, (0, (th - h) // 2), mask)
+out.resize((1280, 720), Image.LANCZOS).save('syndicate_vr_thumb.jpg', quality=88)
+"
+```
+
+The title icon is the launcher's `launcher/assets/icon.png` (512 px, rounded transparent corners),
+kept as `syndicate_vr_icon.png` and resized to 256 px.
 
 If the thumbnail file is missing, the tile shows a "Screenshot coming soon" placeholder instead.
